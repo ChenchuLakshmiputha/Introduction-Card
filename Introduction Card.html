@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Resume Card</title>
+<style>
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: #f0f2f5;
+    font-family: 'Arial', sans-serif;
+    transition: background 0.4s;
+    margin: 0;
+  }
+  body.dark {
+    background: #1e1e1e;
+  }
+  .card {
+    position: relative;
+    width: 90%;
+    max-width: 380px;
+    padding: 40px;
+    border-radius: 25px;
+    text-align: center;
+    color: #fff;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    background: linear-gradient(-45deg, #74ebd5, #acb6e5, #ff9a9e, #fad0c4);
+    background-size: 400% 400%;
+    animation: gradientMove 12s ease infinite;
+    transition: transform 0.4s, box-shadow 0.4s;
+  }
+  .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.35);
+  }
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  h1 {
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+  }
+  .wave {
+    display: inline-block;
+    animation: wave 2s infinite;
+    transform-origin: 70% 70%;
+  }
+  @keyframes wave {
+    0% { transform: rotate(0deg); }
+    15% { transform: rotate(14deg); }
+    30% { transform: rotate(-8deg); }
+    45% { transform: rotate(14deg); }
+    60% { transform: rotate(-4deg); }
+    75% { transform: rotate(10deg); }
+    100% { transform: rotate(0deg); }
+  }
+  p {
+    font-size: 16px;
+    min-height: 60px;
+    white-space: pre-line;
+    opacity: 1;
+    transition: opacity 0.3s, transform 0.4s;
+  }
+  .slide-in {
+    transform: translateY(20px);
+    animation: slideIn 0.5s forwards;
+  }
+  @keyframes slideIn {
+    0% { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .btn-container, .theme-container {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn, .theme-btn {
+    padding: 14px 24px;
+    margin: 5px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.3s, background 0.3s;
+    flex: 1 1 40%;
+    min-width: 100px;
+  }
+  .btn {
+    background: #fff; color: #333;
+  }
+  .btn:hover {
+    transform: scale(1.05);
+    background: #f1f1f1;
+  }
+  .theme-btn {
+    background: #333; color: #fff;
+  }
+  .theme-btn:hover {
+    background: #444;
+  }
+  body.dark .btn {
+    background: #555; color: #fff;
+  }
+  body.dark .btn:hover {
+    background: #666;
+  }
+  .btn:hover::before {
+    content: attr(data-emoji);
+    display: inline-block;
+    margin-right: 5px;
+    transform: rotate(20deg);
+    transition: transform 0.3s;
+  }
+  .particle {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 50%;
+    animation: float 5s linear infinite;
+  }
+  @keyframes float {
+    0% { transform: translate(0,0) rotate(0deg); }
+    50% { transform: translate(50px,-50px) rotate(180deg); }
+    100% { transform: translate(0,0) rotate(360deg); }
+  }
+  @media (max-width: 480px) {
+    h1 {
+      font-size: 1.5rem;
+    }
+    p {
+      font-size: 14px;
+    }
+    .btn, .theme-btn {
+      padding: 12px 20px;
+      font-size: 14px;
+      min-width: 90px;
+    }
+    .card {
+      padding: 30px 20px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Hello! <span class="wave">👋</span><br>I'm <span class="name">Chenchu Lakshmi P</span></h1>
+  <p id="introText"></p>
+  <div class="btn-container">
+    <button class="btn" data-emoji="💼" onclick="changeText('role')">Role</button>
+    <button class="btn" data-emoji="🛠" onclick="changeText('skills')">Skills</button>
+    <button class="btn" data-emoji="🎨" onclick="changeText('hobby')">Hobby</button>
+  </div>
+  <div class="theme-container">
+    <button class="theme-btn" onclick="toggleTheme()">🌗 Toggle Theme</button>
+  </div>
+</div>
+<script>
+  const introText = document.getElementById('introText');
+  let typingInterval;
+  const messages = {
+    role: "💼 I am an Aspiring Frontend Developer.",
+    skills: "🛠 I work with HTML, CSS, and JavaScript.\nI love creating interactive UI.",
+    hobby: "🎨 I enjoy building unique web projects\nthat make users smile!"
+  };
+  function typeWriter(text, i = 0) {
+    introText.style.opacity = 1;
+    introText.classList.add('slide-in');
+    if (i < text.length) {
+      introText.textContent += text.charAt(i);
+      typingInterval = setTimeout(() => typeWriter(text, i + 1), 50);
+    }
+  }
+  function changeText(type) {
+    clearTimeout(typingInterval);
+    introText.textContent = "";
+    introText.classList.remove('slide-in');
+    typeWriter(messages[type]);
+    createBurst();
+  }
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+  }
+  const card = document.querySelector('.card');
+  for(let i=0; i<15; i++){
+    const particle = document.createElement('div');
+    particle.classList.add('particle');
+    particle.style.left = Math.random() * card.offsetWidth + 'px';
+    particle.style.top = Math.random() * card.offsetHeight + 'px';
+    particle.style.animationDuration = 3 + Math.random()*5 + 's';
+    particle.style.opacity = Math.random();
+    card.appendChild(particle);
+  }
+  function createBurst() {
+    for(let i=0; i<10; i++) {
+      const burst = document.createElement('div');
+      burst.classList.add('particle');
+      burst.style.left = card.offsetWidth/2 + 'px';
+      burst.style.top = card.offsetHeight/2 + 'px';
+      burst.style.width = burst.style.height = Math.random() * 6 + 4 + 'px';
+      burst.style.background = 'rgba(255,255,255,0.9)';
+      burst.style.transition = 'all 0.7s ease-out';
+      card.appendChild(burst);
+      const x = (Math.random() - 0.5) * 150;
+      const y = (Math.random() - 0.5) * 150;
+      setTimeout(() => {
+        burst.style.transform = `translate(${x}px, ${y}px) scale(0)`;
+        burst.style.opacity = 0;
+      }, 50);
+      setTimeout(() => card.removeChild(burst), 800);
+    }
+  }
+</script>
+</body>
+</html>
